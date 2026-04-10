@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Expense Tracker</title>
+    <link rel="stylesheet" href="/static/style.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="container">
+    <h1>💰 Expense Tracker</h1>
+
+    <form method="POST" class="form">
+        <input type="number" name="amount" placeholder="Amount" required>
+
+        <select name="category">
+            <option>Food</option>
+            <option>Travel</option>
+            <option>Shopping</option>
+            <option>Bills</option>
+        </select>
+
+        <select name="currency">
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+            <option value="GBP">GBP</option>
+            <option value="JPY">JPY</option>
+        </select>
+
+        <button>Add</button>
+    </form>
+
+    <div class="total-box">
+        <select id="totalCurrency" onchange="changeCurrency()">
+            <option value="INR">INR</option>
+            <option value="USD">USD</option>
+            <option value="EUR">EUR</option>
+        </select>
+
+        <h2 id="totalDisplay">Total</h2>
+    </div>
+
+    <div class="list">
+        {% for e in expenses %}
+        <div class="card">
+            <span>{{ e[3] }} {{ e[1] }} - {{ e[2] }}</span>
+            <a href="/delete/{{ e[0] }}">❌</a>
+        </div>
+        {% endfor %}
+    </div>
+
+    <!-- CHARTS -->
+    <div class="charts">
+        <canvas id="pieChart"></canvas>
+        <canvas id="barChart"></canvas>
+    </div>
+
+</div>
+
+<script>
+const rates = {{ rates | tojson }};
+let baseTotal = {{ total }};
+
+// 💱 currency change
+function changeCurrency() {
+    let cur = document.getElementById("totalCurrency").value;
+    let val = (cur=="INR") ? baseTotal : baseTotal * rates[cur];
+
+    document.getElementById("totalDisplay").innerText =
+        "Total: " + cur + " " + val.toFixed(2);
+}
+
+changeCurrency();
+
+// 📊 charts
+const chartData = {{ category_data | tojson }};
+const labels = Object.keys(chartData);
+const values = Object.values(chartData);
+
+new Chart(document.getElementById("pieChart"), {
+    type: "pie",
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            backgroundColor: ["#ff6384","#36a2eb","#ffce56","#4bc0c0"]
+        }]
+    }
+});
+
+new Chart(document.getElementById("barChart"), {
+    type: "bar",
+    data: {
+        labels: labels,
+        datasets: [{
+            data: values,
+            backgroundColor: "#36a2eb"
+        }]
+    }
+});
+</script>
+
+</body>
+</html>
